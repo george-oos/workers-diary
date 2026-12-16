@@ -1,0 +1,1246 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b43">
+<title>يوميات العمال</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#f3f6f6;
+ color:#203438;
+ font-family:Arial,Tahoma,sans-serif;
+}
+
+header{
+ background:#123b43;
+ color:white;
+ padding:23px 17px;
+ border-radius:0 0 22px 22px;
+}
+
+header h1{margin:0 0 7px;font-size:24px}
+header p{margin:0;color:#d4e5e5;font-size:13px}
+
+main{
+ padding:13px;
+ max-width:750px;
+ margin:auto;
+}
+
+.card{
+ background:white;
+ border-radius:15px;
+ padding:14px;
+ margin-bottom:12px;
+ box-shadow:0 2px 10px #123b430c;
+}
+
+h2{font-size:17px;margin:0 0 12px}
+
+button{
+ border:0;
+ border-radius:9px;
+ padding:10px 13px;
+ background:#167b70;
+ color:white;
+ font-size:14px;
+ cursor:pointer;
+}
+
+button.secondary{
+ background:#e7f0ef;
+ color:#15564f;
+}
+
+button.danger{
+ background:#fff0ed;
+ color:#b33b2e;
+}
+
+input,select{
+ padding:10px;
+ border:1px solid #d9e2e2;
+ border-radius:9px;
+ font-size:14px;
+ min-width:0;
+ background:white;
+ color:#203438;
+}
+
+.actions{
+ display:flex;
+ gap:7px;
+ flex-wrap:wrap;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+
+.stat{
+ background:#edf6f4;
+ padding:12px;
+ border-radius:11px;
+}
+
+.stat small{color:#637875;font-size:12px}
+.stat strong{
+ display:block;
+ font-size:22px;
+ margin-top:5px;
+}
+
+.worker{
+ padding:12px 0;
+ border-bottom:1px solid #edf0f0;
+}
+
+.worker-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:7px;
+ margin-bottom:8px;
+}
+
+.worker-head strong{font-size:14px}
+
+.entry{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 80px 32px;
+ gap:6px;
+ margin:6px 0;
+}
+
+.entry input,.entry select{
+ width:100%;
+ font-size:13px;
+ padding:9px 5px;
+}
+
+.remove-entry{
+ background:#fff0ed;
+ color:#b33b2e;
+ padding:5px;
+ font-size:18px;
+}
+
+.muted{
+ color:#758587;
+ font-size:12px;
+ line-height:1.6;
+}
+
+.empty{
+ text-align:center;
+ padding:17px;
+ color:#718184;
+ font-size:13px;
+}
+
+.project-item{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding:8px 0;
+ border-bottom:1px solid #edf0f0;
+}
+
+.project-name{
+ font-weight:bold;
+ font-size:13px;
+}
+
+.project-item:last-child{border:0}
+
+.tablewrap{overflow-x:auto}
+
+table{
+ border-collapse:collapse;
+ width:100%;
+ min-width:550px;
+}
+
+th,td{
+ padding:9px 6px;
+ text-align:center;
+ border-bottom:1px solid #e9eeee;
+ font-size:12px;
+}
+
+th{background:#edf5f4}
+td:first-child,th:first-child{text-align:right}
+
+.total{
+ font-weight:bold;
+ color:#12675c;
+}
+
+.report-table{
+ width:100%;
+ min-width:0;
+ table-layout:fixed;
+}
+
+.report-table th,.report-table td{
+ padding:8px 4px;
+ font-size:11px;
+ overflow-wrap:anywhere;
+}
+
+.report-table th:first-child,
+.report-table td:first-child{width:23%}
+
+.report-table th:last-child,
+.report-table td:last-child{width:19%}
+
+.project-details{
+ text-align:right;
+ line-height:1.8;
+}
+
+.project-line{
+ display:flex;
+ justify-content:space-between;
+ gap:4px;
+ border-bottom:1px dotted #e5ebeb;
+}
+
+.project-line:last-child{border:0}
+
+.weeknav{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:6px;
+ margin-bottom:12px;
+}
+
+.weeknav button{
+ padding:8px 10px;
+ font-size:12px;
+}
+
+footer{
+ text-align:center;
+ color:#879393;
+ font-size:12px;
+ padding:18px;
+}
+
+@media(max-width:420px){
+ main{padding:9px}
+ .card{padding:11px}
+ .entry{grid-template-columns:minmax(0,1fr) 72px 30px}
+ .report-table th,.report-table td{
+  font-size:10px;
+  padding:7px 2px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>📋 يوميات العمال</h1>
+ <p id="today">تاريخ اليوم</p>
+</header>
+
+<main>
+
+<section class="card">
+ <h2>ملخص اليوم</h2>
+ <div class="stats">
+  <div class="stat">
+   <small>عدد العمال</small>
+   <strong id="workerCount">0</strong>
+  </div>
+  <div class="stat">
+   <small>إجمالي ساعات اليوم</small>
+   <strong id="todayHours">0</strong>
+  </div>
+ </div>
+</section>
+
+<section class="card">
+ <h2>إدارة المشاريع</h2>
+ <p class="muted">
+ أضف المشاريع أولاً لتظهر في قائمة الاختيار.
+ </p>
+ <div id="projectsList"></div>
+ <button id="addProjectBtn" style="margin-top:10px">
+ + إضافة مشروع
+ </button>
+</section>
+
+<section class="card">
+ <h2>تسجيل ساعات العمال اليوم</h2>
+ <p class="muted">
+ يمكن للعامل العمل في أكثر من مشروع، مع تسجيل ساعات مستقلة لكل مشروع.
+ </p>
+ <div id="workersList"></div>
+ <button id="addWorkerBtn" style="margin-top:12px">
+ + إضافة عامل
+ </button>
+</section>
+
+<section class="card">
+ <h2>📍 العمال ومواقع عملهم اليوم</h2>
+ <p class="muted">
+ كل عامل والمشاريع التي عمل بها وإجمالي ساعاته.
+ </p>
+ <div class="tablewrap">
+  <table class="report-table">
+   <thead>
+    <tr>
+     <th>العامل</th>
+     <th>المشاريع والساعات</th>
+     <th>الإجمالي</th>
+    </tr>
+   </thead>
+   <tbody id="dailyReport"></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="card">
+ <h2>عرض الأسابيع</h2>
+ <div class="weeknav">
+  <button class="secondary" id="prevWeek">← السابق</button>
+  <div id="weekTitle" style="text-align:center;font-size:11px"></div>
+  <button class="secondary" id="nextWeek">التالي →</button>
+ </div>
+
+ <div class="stats" style="margin-bottom:12px">
+  <div class="stat">
+   <small>إجمالي ساعات الأسبوع</small>
+   <strong id="weekHours">0</strong>
+  </div>
+  <div class="stat">
+   <small>إجمالي أيام العمل</small>
+   <strong id="weekDays">0</strong>
+  </div>
+ </div>
+
+ <div class="tablewrap">
+  <table>
+   <thead>
+    <tr>
+     <th>العامل</th>
+     <th>الخميس</th>
+     <th>الجمعة</th>
+     <th>السبت</th>
+     <th>الأحد</th>
+     <th>الإثنين</th>
+     <th>الثلاثاء</th>
+     <th>الأربعاء</th>
+     <th>الساعات</th>
+     <th>الأيام</th>
+    </tr>
+   </thead>
+   <tbody id="weekTable"></tbody>
+  </table>
+ </div>
+</section>
+
+<section class="card">
+ <h2>إدارة البيانات</h2>
+ <p class="muted">
+ احتفظ بنسخة احتياطية من بياناتك.
+ </p>
+ <div class="actions">
+  <button id="backupBtn">تصدير نسخة احتياطية</button>
+  <button class="secondary" id="restoreBtn">استعادة نسخة</button>
+  <input id="restoreFile" type="file" accept=".json" hidden>
+ </div>
+</section>
+
+
+<section class="card">
+  <h2>☁️ الحساب والمزامنة</h2>
+
+  <div id="authArea">
+    <input id="email" type="email"
+      placeholder="البريد الإلكتروني"
+      style="width:100%;margin-bottom:8px">
+
+    <input id="password" type="password"
+      placeholder="كلمة المرور"
+      style="width:100%;margin-bottom:8px">
+
+    <div class="actions">
+      <button id="registerBtn">إنشاء حساب</button>
+      <button class="secondary" id="loginBtn">تسجيل الدخول</button>
+    </div>
+  </div>
+
+  <div id="accountArea" hidden>
+    <p id="accountEmail"></p>
+    <button class="danger" id="logoutBtn">تسجيل الخروج</button>
+  </div>
+
+  <p id="cloudStatus" class="muted">
+    الحفظ المحلي نشط
+  </p>
+</section>
+
+<footer>
+ يوميات العمال - جميع الحقوق محفوظة
+</footer>
+
+<script type="module">
+
+const KEY = "workers_diary_cloud_v1";
+
+function emptyData(){
+ return {workers:[],projects:[],entries:{}};
+}
+
+function normalize(raw){
+ const d=raw && typeof raw==="object" ? raw : emptyData();
+
+ const result={
+  workers:Array.isArray(d.workers)?d.workers:[],
+  projects:Array.isArray(d.projects)?d.projects:[],
+  entries:d.entries && typeof d.entries==="object" ? d.entries:{}
+ };
+
+ Object.keys(result.entries).forEach(day=>{
+  Object.keys(result.entries[day]||{}).forEach(id=>{
+   const value=result.entries[day][id];
+
+   if(typeof value==="number"){
+    result.entries[day][id]=value>0
+     ?[{projectId:"",hours:value}]:[];
+   }else if(!Array.isArray(value)){
+    result.entries[day][id]=[];
+   }
+  });
+ });
+
+ return result;
+}
+
+function loadData(){
+ try{
+  return normalize(JSON.parse(localStorage.getItem(KEY)||"null"));
+ }catch(e){
+  return emptyData();
+ }
+}
+
+let data=loadData();
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ renderSummary();
+}
+
+function dateKey(date){
+ return date.getFullYear()+"-"+
+ String(date.getMonth()+1).padStart(2,"0")+"-"+
+ String(date.getDate()).padStart(2,"0");
+}
+
+function formatDate(date){
+ return date.toLocaleDateString("ar-EG",{
+  day:"numeric",
+  month:"long",
+  year:"numeric"
+ });
+}
+
+function todayKey(){
+ return dateKey(new Date());
+}
+
+function weekStart(date){
+ const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+ const offset=(d.getDay()+3)%7;
+ d.setDate(d.getDate()-offset);
+ return d;
+}
+
+let selectedWeek=weekStart(new Date());
+
+function showNumber(n){
+ return Number(Number(n).toFixed(4)).toString();
+}
+
+function getEntries(day,id){
+ if(!data.entries[day])data.entries[day]={};
+
+ if(!Array.isArray(data.entries[day][id])){
+  data.entries[day][id]=[];
+ }
+
+ return data.entries[day][id];
+}
+
+function hoursFor(id,day){
+ const records=data.entries[day]?.[id];
+
+ if(!Array.isArray(records)){
+  return Number(records||0);
+ }
+
+ return records.reduce((sum,r)=>{
+  return sum+Number(r.hours||0);
+ },0);
+}
+
+function projectName(id){
+ return data.projects.find(p=>p.id===id)?.name
+  ||"مشروع غير محدد";
+}
+
+/* إدارة المشاريع */
+
+function addProject(){
+ const name=prompt("اكتب اسم المشروع:");
+
+ if(!name||!name.trim())return;
+
+ if(data.projects.some(p=>p.name.trim()===name.trim())){
+  alert("هذا المشروع موجود بالفعل.");
+  return;
+ }
+
+ data.projects.push({
+  id:crypto.randomUUID(),
+  name:name.trim()
+ });
+
+ save();
+ render();
+}
+
+function editProject(id){
+ const p=data.projects.find(x=>x.id===id);
+ if(!p)return;
+
+ const name=prompt("تعديل اسم المشروع:",p.name);
+
+ if(!name||!name.trim())return;
+
+ if(data.projects.some(x=>x.id!==id&&x.name.trim()===name.trim())){
+  alert("هذا الاسم موجود بالفعل.");
+  return;
+ }
+
+ p.name=name.trim();
+
+ save();
+ render();
+}
+
+function deleteProject(id){
+ const p=data.projects.find(x=>x.id===id);
+ if(!p)return;
+
+ if(!confirm("حذف "+p.name+"؟ ستظل ساعات التسجيلات السابقة محفوظة."))return;
+
+ data.projects=data.projects.filter(x=>x.id!==id);
+
+ save();
+ render();
+}
+
+function renderProjects(){
+ const list=document.getElementById("projectsList");
+ list.innerHTML="";
+
+ if(!data.projects.length){
+  list.innerHTML='<div class="empty">لا توجد مشاريع مضافة.</div>';
+  return;
+ }
+
+ data.projects.forEach(p=>{
+  const row=document.createElement("div");
+  row.className="project-item";
+
+  const name=document.createElement("span");
+  name.className="project-name";
+  name.textContent="📁 "+p.name;
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.className="secondary";
+  edit.textContent="تعديل";
+  edit.onclick=()=>editProject(p.id);
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="حذف";
+  del.onclick=()=>deleteProject(p.id);
+
+  actions.append(edit,del);
+  row.append(name,actions);
+  list.append(row);
+ });
+}
+
+/* إدارة العمال */
+
+function addWorker(){
+ const name=prompt("اكتب اسم العامل:");
+
+ if(!name||!name.trim())return;
+
+ if(data.workers.some(w=>w.name.trim()===name.trim())){
+  alert("هذا الاسم موجود بالفعل.");
+  return;
+ }
+
+ data.workers.push({
+  id:crypto.randomUUID(),
+  name:name.trim()
+ });
+
+ save();
+ render();
+}
+
+function editWorker(id){
+ const w=data.workers.find(x=>x.id===id);
+ if(!w)return;
+
+ const name=prompt("تعديل اسم العامل:",w.name);
+
+ if(!name||!name.trim())return;
+
+ w.name=name.trim();
+
+ save();
+ render();
+}
+
+function deleteWorker(id){
+ const w=data.workers.find(x=>x.id===id);
+ if(!w)return;
+
+ if(!confirm("حذف "+w.name+"؟ سيتم حذف تسجيلاته السابقة أيضاً."))return;
+
+ data.workers=data.workers.filter(x=>x.id!==id);
+
+ Object.keys(data.entries).forEach(day=>{
+  delete data.entries[day][id];
+ });
+
+ save();
+ render();
+}
+
+/* تسجيل ساعات العمال */
+
+function renderWorkers(){
+ const list=document.getElementById("workersList");
+ list.innerHTML="";
+
+ if(!data.workers.length){
+  list.innerHTML='<div class="empty">لم تضف أي عامل بعد.</div>';
+ }
+
+ data.workers.forEach(w=>{
+  const div=document.createElement("div");
+  div.className="worker";
+
+  const head=document.createElement("div");
+  head.className="worker-head";
+
+  const name=document.createElement("strong");
+  name.textContent=w.name;
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const add=document.createElement("button");
+  add.className="secondary";
+  add.textContent="+ مشروع";
+
+  add.onclick=()=>{
+   getEntries(todayKey(),w.id).push({
+    projectId:"",
+    hours:0
+   });
+
+   save();
+   render();
+  };
+
+  const edit=document.createElement("button");
+  edit.className="secondary";
+  edit.textContent="تعديل";
+  edit.onclick=()=>editWorker(w.id);
+
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="حذف";
+  del.onclick=()=>deleteWorker(w.id);
+
+  actions.append(add,edit,del);
+  head.append(name,actions);
+  div.append(head);
+
+  const records=getEntries(todayKey(),w.id);
+
+  if(!records.length){
+   const empty=document.createElement("div");
+   empty.className="muted";
+   empty.textContent="لم يتم تسجيل ساعات اليوم.";
+   div.append(empty);
+  }
+
+  records.forEach((r,index)=>{
+   const row=document.createElement("div");
+   row.className="entry";
+
+   const select=document.createElement("select");
+
+   const placeholder=document.createElement("option");
+   placeholder.value="";
+   placeholder.textContent="اختر المشروع";
+   select.append(placeholder);
+
+   data.projects.forEach(p=>{
+    const option=document.createElement("option");
+    option.value=p.id;
+    option.textContent=p.name;
+    select.append(option);
+   });
+
+   select.value=r.projectId||"";
+
+   select.onchange=()=>{
+    r.projectId=select.value;
+    save();
+    render();
+   };
+
+   const input=document.createElement("input");
+   input.type="number";
+   input.min="0";
+   input.step="0.01";
+   input.placeholder="الساعات";
+   input.value=r.hours||"";
+
+   input.onchange=()=>{
+    const value=input.value===""?0:Number(input.value);
+
+    if(!Number.isFinite(value)||value<0){
+     alert("أدخل عدد ساعات صحيح.");
+     input.value=r.hours||"";
+     return;
+    }
+
+    r.hours=value;
+
+    if(value===0&&!r.projectId){
+     records.splice(index,1);
+    }
+
+    save();
+    render();
+   };
+
+   const remove=document.createElement("button");
+   remove.className="remove-entry";
+   remove.textContent="×";
+
+   remove.onclick=()=>{
+    records.splice(index,1);
+    save();
+    render();
+   };
+
+   row.append(select,input,remove);
+   div.append(row);
+  });
+
+  list.append(div);
+ });
+}
+
+/* التقرير اليومي */
+
+function renderDailyReport(){
+ const tbody=document.getElementById("dailyReport");
+ tbody.innerHTML="";
+
+ let found=false;
+
+ data.workers.forEach(w=>{
+  const records=getEntries(todayKey(),w.id)
+   .filter(r=>Number(r.hours)>0);
+
+  if(!records.length)return;
+
+  found=true;
+
+  const tr=document.createElement("tr");
+
+  const name=document.createElement("td");
+  name.textContent=w.name;
+
+  const projects=document.createElement("td");
+  projects.className="project-details";
+
+  let total=0;
+
+  records.forEach(r=>{
+   const line=document.createElement("div");
+   line.className="project-line";
+
+   const project=document.createElement("span");
+   project.textContent=projectName(r.projectId);
+
+   const hours=document.createElement("strong");
+   hours.textContent=showNumber(r.hours)+" س";
+
+   line.append(project,hours);
+   projects.append(line);
+
+   total+=Number(r.hours);
+  });
+
+  const totalCell=document.createElement("td");
+  totalCell.className="total";
+  totalCell.textContent=showNumber(total)+" س";
+
+  tr.append(name,projects,totalCell);
+  tbody.append(tr);
+ });
+
+ if(!found){
+  tbody.innerHTML='<tr><td colspan="3" class="empty">لا توجد ساعات مسجلة اليوم.</td></tr>';
+ }
+}
+
+/* التقرير الأسبوعي */
+
+function changeWeek(amount){
+ selectedWeek.setDate(selectedWeek.getDate()+amount*7);
+ renderWeek();
+}
+
+function renderWeek(){
+ const start=new Date(selectedWeek);
+ const end=new Date(start);
+
+ end.setDate(end.getDate()+6);
+
+ document.getElementById("weekTitle").textContent=
+  formatDate(start)+" إلى "+formatDate(end);
+
+ const tbody=document.getElementById("weekTable");
+ tbody.innerHTML="";
+
+ let allHours=0;
+
+ if(!data.workers.length){
+  tbody.innerHTML='<tr><td colspan="10">أضف العمال أولاً.</td></tr>';
+ }
+
+ data.workers.forEach(w=>{
+  let total=0;
+
+  const tr=document.createElement("tr");
+  const name=document.createElement("td");
+  name.textContent=w.name;
+  tr.append(name);
+
+  for(let i=0;i<7;i++){
+   const day=new Date(start);
+   day.setDate(day.getDate()+i);
+
+   const hours=hoursFor(w.id,dateKey(day));
+   total+=hours;
+
+   const td=document.createElement("td");
+   td.textContent=hours?showNumber(hours):"—";
+
+   tr.append(td);
+  }
+
+  allHours+=total;
+
+  const totalTd=document.createElement("td");
+  totalTd.className="total";
+  totalTd.textContent=showNumber(total);
+
+  const daysTd=document.createElement("td");
+  daysTd.className="total";
+  daysTd.textContent=showNumber(total/8);
+
+  tr.append(totalTd,daysTd);
+  tbody.append(tr);
+ });
+
+ document.getElementById("weekHours").textContent=
+  showNumber(allHours);
+
+ document.getElementById("weekDays").textContent=
+  showNumber(allHours/8);
+}
+
+/* النسخ الاحتياطي */
+
+function backup(){
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="نسخة-يوميات-العمال.json";
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function restore(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  try{
+   const restored=JSON.parse(reader.result);
+
+   if(!restored||
+      !Array.isArray(restored.workers)||
+      !restored.entries||
+      typeof restored.entries!=="object"||
+      Array.isArray(restored.entries)||
+      (restored.projects!==undefined&&
+       !Array.isArray(restored.projects))){
+    throw Error();
+   }
+
+   if(!confirm("استعادة النسخة؟ سيتم استبدال البيانات الحالية."))return;
+
+   data=normalize(restored);
+
+   save();
+   render();
+
+   alert("تمت استعادة البيانات بنجاح.");
+
+  }catch(e){
+   alert("ملف النسخة الاحتياطية غير صالح.");
+  }finally{
+   event.target.value="";
+  }
+ };
+
+ reader.readAsText(file);
+}
+
+/* تشغيل الأزرار */
+
+document.getElementById("addWorkerBtn").onclick=addWorker;
+document.getElementById("addProjectBtn").onclick=addProject;
+
+document.getElementById("prevWeek").onclick=()=>{
+ changeWeek(-1);
+};
+
+document.getElementById("nextWeek").onclick=()=>{
+ changeWeek(1);
+};
+
+document.getElementById("backupBtn").onclick=backup;
+
+document.getElementById("restoreBtn").onclick=()=>{
+ document.getElementById("restoreFile").click();
+};
+
+document.getElementById("restoreFile").onchange=restore;
+
+/* العرض */
+
+function renderSummary(){
+ document.getElementById("workerCount").textContent=
+  data.workers.length;
+
+ document.getElementById("todayHours").textContent=
+  showNumber(
+   data.workers.reduce(
+    (sum,w)=>sum+hoursFor(w.id,todayKey()),0
+   )
+  );
+}
+
+function render(){
+ document.getElementById("today").textContent=
+  "تاريخ اليوم: "+formatDate(new Date());
+
+ renderSummary();
+ renderProjects();
+ renderWorkers();
+ renderDailyReport();
+ renderWeek();
+}
+
+ render();
+
+/* ===== Firebase connection ===== */
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+/* ضع بيانات مشروعك الحقيقية هنا */
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBzovps5bBjr0rcBe7SVaai8L7grVcRAAk",
+  authDomain: "workers-diary-e7c4e.firebaseapp.com",
+  projectId: "workers-diary-e7c4e",
+  storageBucket: "workers-diary-e7c4e.firebasestorage.app",
+  messagingSenderId: "1016032173277",
+  appId: "1:1016032173277:web:eb510b4679cb1aefc80f34",
+  measurementId: "G-2SSETP9MX2"
+};
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+
+let cloudUser = null;
+let cloudReady = false;
+let applyingCloudData = false;
+let cloudUnsubscribe = null;
+let cloudSaveTimer = null;
+
+/* حالة الاتصال */
+
+function cloudMessage(message){
+  document.getElementById("cloudStatus").textContent = message;
+}
+
+/* الاحتفاظ بالحفظ المحلي وربطه بالسحابة */
+
+const originalSave = save;
+
+save = function(){
+  originalSave();
+
+  if(!cloudUser || !cloudReady || applyingCloudData) return;
+
+  clearTimeout(cloudSaveTimer);
+
+  cloudSaveTimer = setTimeout(async()=>{
+    try{
+      await setDoc(doc(db,"users",cloudUser.uid),{
+        data:data,
+        updatedAt:Date.now()
+      });
+
+      cloudMessage("☁️ تم حفظ البيانات على الإنترنت");
+
+    }catch(error){
+      console.error(error);
+      cloudMessage("تعذر الحفظ على الإنترنت. البيانات المحلية محفوظة.");
+    }
+  },1000);
+};
+
+/* إنشاء حساب جديد */
+
+async function registerCloud(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || password.length < 6){
+    alert("اكتب البريد الإلكتروني وكلمة مرور لا تقل عن 6 أحرف.");
+    return;
+  }
+
+  try{
+    await createUserWithEmailAndPassword(auth,email,password);
+    alert("تم إنشاء حسابك بنجاح.");
+
+  }catch(error){
+    console.error(error);
+    alert("تعذر إنشاء الحساب. تأكد من البريد وكلمة المرور.");
+  }
+}
+
+/* تسجيل الدخول */
+
+async function loginCloud(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    alert("اكتب البريد الإلكتروني وكلمة المرور.");
+    return;
+  }
+
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+
+  }catch(error){
+    console.error(error);
+    alert("فشل تسجيل الدخول. راجع بيانات الحساب.");
+  }
+}
+
+/* تسجيل الخروج */
+
+async function logoutCloud(){
+  if(!confirm("هل تريد تسجيل الخروج؟")) return;
+
+  clearTimeout(cloudSaveTimer);
+
+  if(cloudUnsubscribe){
+    cloudUnsubscribe();
+    cloudUnsubscribe = null;
+  }
+
+  cloudReady = false;
+
+  await signOut(auth);
+}
+
+/* متابعة حالة الحساب */
+
+onAuthStateChanged(auth,async user=>{
+  cloudUser = user;
+  cloudReady = false;
+
+  if(cloudUnsubscribe){
+    cloudUnsubscribe();
+    cloudUnsubscribe = null;
+  }
+
+  const authArea = document.getElementById("authArea");
+  const accountArea = document.getElementById("accountArea");
+
+  if(!user){
+    authArea.hidden = false;
+    accountArea.hidden = true;
+    cloudMessage("الحفظ المحلي نشط - لم يتم تسجيل الدخول");
+    return;
+  }
+
+  authArea.hidden = true;
+  accountArea.hidden = false;
+
+  document.getElementById("accountEmail").textContent =
+    "الحساب الحالي: " + user.email;
+
+  cloudMessage("جارٍ تحميل بياناتك...");
+
+  try{
+    const ref = doc(db,"users",user.uid);
+    const snapshot = await getDoc(ref);
+
+    if(auth.currentUser?.uid !== user.uid) return;
+
+    if(snapshot.exists()){
+      const remote = snapshot.data().data;
+
+      if(!remote ||
+         !Array.isArray(remote.workers) ||
+         !Array.isArray(remote.projects) ||
+         !remote.entries ||
+         typeof remote.entries !== "object"){
+        throw new Error("بيانات الحساب غير صالحة");
+      }
+
+      applyingCloudData = true;
+
+      data = normalize(remote);
+      localStorage.setItem(KEY,JSON.stringify(data));
+
+      render();
+
+      applyingCloudData = false;
+
+    }else{
+      await setDoc(ref,{
+        data:data,
+        updatedAt:Date.now()
+      });
+    }
+
+    cloudReady = true;
+
+    cloudUnsubscribe = onSnapshot(ref,snapshot=>{
+      if(!snapshot.exists()) return;
+
+      const remote = snapshot.data().data;
+      if(!remote) return;
+
+      if(JSON.stringify(remote)!==JSON.stringify(data)){
+        applyingCloudData = true;
+
+        data = normalize(remote);
+        localStorage.setItem(KEY,JSON.stringify(data));
+
+        render();
+
+        applyingCloudData = false;
+        cloudMessage("☁️ تم تحديث البيانات من الإنترنت");
+      }
+
+    },error=>{
+      console.error(error);
+      cloudMessage("حدث خطأ في المزامنة.");
+    });
+
+    cloudMessage("☁️ الحساب متصل والمزامنة نشطة");
+
+  }catch(error){
+    applyingCloudData = false;
+    cloudReady = false;
+
+    console.error(error);
+    cloudMessage("تعذر تحميل البيانات. راجع إعدادات Firebase.");
+  }
+});
+
+/* ربط الأزرار */
+
+document.getElementById("registerBtn").onclick = registerCloud;
+document.getElementById("loginBtn").onclick = loginCloud;
+document.getElementById("logoutBtn").onclick = logoutCloud;
+
+</script>
+
+</body>
+</html>
